@@ -1,0 +1,53 @@
+name: Feature request
+description: Propose a focused improvement to The Notepad
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What user problem should this solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Desired workflow
+      description: Describe the smallest useful behavior from a user's perspective.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Product area
+      options:
+        - Text editing
+        - Notes navigation
+        - Desktop stickies
+        - Files and recovery
+        - Accessibility
+        - Appearance
+        - Packaging and updates
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: How do you handle this today?
+
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Product principles
+      options:
+        - label: The proposal can work without requiring an account.
+          required: true
+        - label: The proposal keeps user control and local data safety clear.
+          required: true

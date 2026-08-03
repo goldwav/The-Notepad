@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://thenotepad.local/schemas/release-manifest.schema.json",
+  "title": "The Notepad release manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "product",
+    "version",
+    "channel",
+    "generatedAtUtc",
+    "source",
+    "runtime",
+    "security",
+    "artifacts",
+    "checksumFile"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "product": {
+      "const": "The Notepad"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "channel": {
+      "enum": [
+        "development",
+        "alpha",
+        "beta",
+        "stable"
+      ]
+    },
+    "generatedAtUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commit",
+        "workingTreeDirty"
+      ],
+      "properties": {
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "workingTreeDirty": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "architecture",
+        "framework",
+        "minimumFrameworkVersion",
+        "minimumVersionStatus",
+        "selfContained"
+      ],
+      "properties": {
+        "platform": {
+          "const": "Windows"
+        },
+        "architecture": {
+          "const": "AnyCPU"
+        },
+        "framework": {
+          "const": ".NET Framework"
+        },
+        "minimumFrameworkVersion": {
+          "const": "4.8"
+        },
+        "minimumVersionStatus": {
+          "const": "provisional"
+        },
+        "selfContained": {
+          "const": false
+        }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authenticodeStatus",
+        "signed",
+        "checksumAlgorithm"
+      ],
+      "properties": {
+        "authenticodeStatus": {
+          "type": "string"
+        },
+        "signed": {
+          "type": "boolean"
+        },
+        "checksumAlgorithm": {
+          "const": "SHA-256"
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fileName",
+          "type",
+          "installMode",
+          "bytes",
+          "sha256"
+        ],
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "const": "portable-zip"
+          },
+          "installMode": {
+            "const": "extract-and-run"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[A-Fa-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "checksumFile": {
+      "const": "SHA256SUMS.txt"
+    }
+  }
+}

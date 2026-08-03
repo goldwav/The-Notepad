@@ -1,0 +1,98 @@
+name: Bug report
+description: Report a reproducible problem in The Notepad
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping improve The Notepad. Remove private note text,
+        credentials, and personal information from every attachment.
+
+  - type: input
+    id: revision
+    attributes:
+      label: Revision or build
+      description: Commit identifier or other exact build description.
+      placeholder: "Example: local build from commit abc1234"
+    validations:
+      required: true
+
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Example: Windows 11 24H2"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Full editor
+        - Notes list
+        - Desktop stickies
+        - Recovery or restart
+        - Multi-monitor placement
+        - Keyboard or accessibility
+        - Build or launch
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Use a new test note with non-sensitive text when possible.
+      placeholder: |
+        1. Open...
+        2. Create...
+        3. Observe...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+
+  - type: dropdown
+    id: data_loss
+    attributes:
+      label: Possible data loss or corruption
+      description: Choose Yes if note text, state, or placement disappeared or changed unexpectedly.
+      options:
+        - "No"
+        - "Yes"
+        - Unsure
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Additional evidence
+      description: Add sanitized screenshots or errors. Do not upload a raw recovery file.
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy confirmation
+      options:
+        - label: I removed private note contents, credentials, and personal information.
+          required: true
+        - label: This is not a vulnerability report; security issues use SECURITY.md.
+          required: true

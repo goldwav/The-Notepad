@@ -1,0 +1,55 @@
+# Native build output
+native/artifacts/
+**/[Bb]in/
+**/[Oo]bj/
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+# Prototype dependencies and generated output
+prototype/node_modules/
+prototype/dist/
+prototype/.vite/
+
+# Visual Studio and .NET user state
+.dotnet/
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# JetBrains and Visual Studio Code
+.idea/
+.vscode/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.orig
+*.swp
+~$*
+
+# Operating system metadata
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# Local app and signing material
+recovery/
+*.pfx
+*.snk
+
+# Local design and audit working material
+prototype/
+design-concepts/
+docs/qa/
+
+# Local secrets and signing keys
+.env
+.env.*
+*.pem
+*.key
