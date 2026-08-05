@@ -1,15 +1,15 @@
 # Release checklist
 
-This checklist separates evidence already produced in the local workspace from
+This checklist separates evidence already produced locally or in public CI from
 work that requires signing infrastructure, external services, clean machines,
 assistive technology, or human review.
 
 An unchecked required gate blocks a public release. A successful compile or an
 unsigned MSIX build is not, by itself, release approval.
 
-## Locally verified build, packaging, and smoke evidence
+## Verified build, packaging, and smoke evidence
 
-The following checks have been exercised against a local native build:
+The following checks have been exercised against current source or packaged builds:
 
 - [x] `scripts/package-portable.ps1` creates a portable ZIP, release manifest,
   and `SHA256SUMS.txt`.
@@ -33,8 +33,8 @@ The following checks have been exercised against a local native build:
   flow, and per-user startup behavior are documented in `PRIVACY.md`.
 - [x] The inbox-compiler compatibility build completed with 49 tests passed and
   0 failed.
-- [ ] Re-run the official nuget.org restore, .NET 10 Release build, and console
-  suite against the current AI source; public CI is the current-source SDK gate.
+- [x] Public Windows CI completed the current .NET 10 build/test and
+  compatibility/package jobs successfully.
 - [x] A two-process handoff delivered a file-open request to the existing primary
   process without opening a second editor process.
 - [x] Packaged desktop smoke QA confirmed strict Notes/Stickies separation and

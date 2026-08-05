@@ -95,7 +95,7 @@ Useful shortcuts:
 | Shared note model | Editor tabs and sticky windows observe the same document state |
 | Desktop lifecycle | Single-instance handoff, tray lifecycle, startup registration, and visible-monitor placement recovery |
 | AI boundary | Fixed HTTPS provider contracts, protected local credentials, explicit send, stale-text checks, and preview-before-replace |
-| Verification | 49 document, recovery, provider-contract, privacy, cancellation, and stale-edit tests pass through the local compatibility path; the same suite is wired into .NET 10 CI |
+| Verification | 49 document, recovery, provider-contract, privacy, cancellation, and stale-edit tests pass locally; public Windows CI exercises both .NET 10 and compatibility paths |
 | Release integrity | Portable packaging creates a ZIP, SHA-256 checksums, and a machine-verifiable release manifest |
 
 ## Architecture
@@ -119,7 +119,7 @@ reconsidering WinUI 3, is recorded in
 
 | Surface | Verified now | Still pending |
 |---|---|---|
-| Build and tests | Windows CI is configured for both build paths; the current compatibility build passes 49 document, recovery, provider-contract, privacy, cancellation, and stale-edit tests locally | Current-source .NET 10/public CI rerun, broader App/UI automation, and coverage reporting |
+| Build and tests | Public Windows CI passes both build paths; the current compatibility build passes 49 document, recovery, provider-contract, privacy, cancellation, and stale-edit tests locally | Broader App/UI automation and coverage reporting |
 | Packaged workflows | Notes/Stickies separation, sticky-to-editor reopening, Save As, tray lifecycle, and single-instance reopening were manually smoke-tested in packaged builds | Full editor, multi-monitor, DPI, IME, and failure-injection matrix |
 | Artifact integrity | Portable ZIP, manifest, checksum generation, and independent verification are implemented | Signed executable, final installer identity, and durable public release |
 | Privacy | Normal editing remains offline; AI sends note text only after explicit Send, and API keys are protected for the Windows user | Provider-side retention/billing review and recorded runtime network-capture evidence |
