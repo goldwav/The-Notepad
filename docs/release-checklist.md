@@ -26,15 +26,15 @@ The following checks have been exercised against a local native build:
   `signed: false`, and `storeReady: false`.
 - [x] Authenticode inspection reports the current executable and development
   MSIX as `NotSigned`.
-- [x] Source inspection found no account, advertising, analytics, telemetry, or
-  network-client integration in the current native editing path.
-- [x] Recovery, Recent files, document I/O, and per-user startup registry
-  behavior are documented in `PRIVACY.md`.
-- [x] The inbox-compiler compatibility build completed with 21 tests passed and
+- [x] Source inspection found no account, advertising, analytics, or telemetry.
+  Normal editing remains offline; optional AI requests use fixed HTTPS
+  endpoints and require an explicit **Send** action.
+- [x] Recovery, Recent files, document I/O, protected AI settings, provider data
+  flow, and per-user startup behavior are documented in `PRIVACY.md`.
+- [x] The inbox-compiler compatibility build completed with 49 tests passed and
   0 failed.
-- [x] The official nuget.org restore succeeded; the .NET 10 Release build
-  completed with 0 warnings and 0 errors, and its console suite completed with
-  21 tests passed and 0 failed.
+- [ ] Re-run the official nuget.org restore, .NET 10 Release build, and console
+  suite against the current AI source; public CI is the current-source SDK gate.
 - [x] A two-process handoff delivered a file-open request to the existing primary
   process without opening a second editor process.
 - [x] Packaged desktop smoke QA confirmed strict Notes/Stickies separation and
@@ -67,8 +67,10 @@ first-run state is unit-tested only; its live first-run gate remains unchecked.
   low-disk-space failure, permission denial, and external file changes.
 - [ ] Measure cold launch, typing latency, memory use, and representative large
   files. Record the hardware, file sizes, thresholds, and results.
-- [ ] Run a local runtime network capture during normal editing and confirm that
-  the app initiates no connections.
+- [ ] Run a local runtime network capture and confirm normal editing initiates
+  no connections.
+- [ ] For each configured AI provider, confirm only an explicit **Send** reaches
+  the documented endpoint and no credential or note content is written to logs.
 - [ ] Review dependencies, licenses, release contents, and the generated
   software bill of materials before publication.
 
@@ -103,6 +105,29 @@ first-run state is unit-tested only; its live first-run gate remains unchecked.
 - [ ] Verify 100%, 125%, 150%, 200%, and mixed-monitor DPI behavior.
 - [ ] Verify IME composition, emoji, combining characters, right-to-left text,
   long lines, and large paste operations.
+
+## Manual AI assistant QA
+
+- [ ] Gear opens the dedicated Settings window; Editor and AI tabs are clear
+  and keyboard-operable.
+- [ ] OpenAI, Anthropic, and OpenRouter retain independent editable model IDs.
+- [ ] API-key input stays masked; save, restart, replace, and remove work for
+  the same Windows user, and raw keys never appear in recovery or settings JSON.
+- [ ] The sparkles button and `Ctrl+Shift+A` open and close the assistant without
+  changing editor text or making a request.
+- [ ] Selection and full-note context labels/counts are accurate; oversized
+  full notes require a smaller selection.
+- [ ] Prioritize, Rewrite, Improve code, Check, and a custom instruction produce
+  understandable responses with the configured provider.
+- [ ] Proposed edits remain previews; Copy and Discard do not change the note,
+  Replace changes only the captured range, and `Ctrl+Z` restores it.
+- [ ] Switching notes, typing, or changing the captured text disables a stale
+  proposal instead of overwriting newer work.
+- [ ] Cancel, timeout, offline, rejected-key, rate-limit, malformed-response,
+  refusal, and truncated-response states stay non-destructive and understandable.
+- [ ] Closing the panel or exiting the app cancels an in-flight request.
+- [ ] Complete one consented live request with each provider using a non-production
+  test note and review the provider account's usage record.
 
 ## Accessibility gates
 

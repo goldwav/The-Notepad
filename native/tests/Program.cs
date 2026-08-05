@@ -24,6 +24,7 @@ namespace TheNotepad.Tests
             Run("desktop placement recovery", DesktopPlacementRecovery);
             RecoveryPerformanceTestSuite.Register(Run);
             DocumentEngineTestSuite.Register(Run);
+            AiTestSuite.Register(Run);
 
             Console.WriteLine();
             Console.WriteLine("{0} passed, {1} failed", _passed, _failed);

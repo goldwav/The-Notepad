@@ -15,6 +15,7 @@ namespace TheNotepad.App
         private readonly Queue<ActivationRequest> _pendingActivations;
         private readonly string[] _launchArguments;
         private AppLifecycleCoordinator _lifecycle;
+        private AiProviderClient _aiProviderClient;
 
         public TheNotepadApplication()
             : this(new string[0])
@@ -31,6 +32,9 @@ namespace TheNotepad.App
 
         public AppSession Session { get; private set; }
         public RecoveryStore RecoveryStore { get; private set; }
+        public AiSettingsStore AiSettingsStore { get; private set; }
+        public AiSettings AiSettings { get; private set; }
+        public AiAssistantService AiAssistantService { get; private set; }
         public MainWindow EditorWindow { get; private set; }
         public IStartupRegistration StartupRegistration { get; private set; }
         public AppLifecycleCoordinator Lifecycle
@@ -47,6 +51,12 @@ namespace TheNotepad.App
                 TheNotepad.Core.RecoveryStore.GetDefaultPath());
             Session = RecoveryStore.Load();
             PreparePlacements();
+            AiSettingsStore = new AiSettingsStore(
+                TheNotepad.Core.AiSettingsStore.GetDefaultPath(),
+                new WindowsUserSecretProtector());
+            AiSettings = AiSettingsStore.Load();
+            _aiProviderClient = new AiProviderClient();
+            AiAssistantService = new AiAssistantService(_aiProviderClient);
 
             EditorWindow = new MainWindow(this);
             MainWindow = EditorWindow;
@@ -143,6 +153,21 @@ namespace TheNotepad.App
             if (EditorWindow != null)
             {
                 EditorWindow.ScheduleSave();
+            }
+        }
+
+        public void SaveAiSettings(AiSettings settings)
+        {
+            if (settings == null)
+            {
+                throw new ArgumentNullException("settings");
+            }
+
+            AiSettingsStore.Save(settings);
+            AiSettings = settings;
+            if (EditorWindow != null)
+            {
+                EditorWindow.RefreshAiConfiguration();
             }
         }
 
@@ -324,6 +349,11 @@ namespace TheNotepad.App
             }
 
             IsShuttingDown = true;
+            if (EditorWindow != null)
+            {
+                EditorWindow.CancelAiRequest();
+            }
+
             try
             {
                 SaveNow();
@@ -332,6 +362,7 @@ namespace TheNotepad.App
             {
                 // The editor exposes save failures during normal operation.
             }
+
 
             List<StickyWindow> windows =
                 new List<StickyWindow>(_stickyWindows.Values);
@@ -352,11 +383,20 @@ namespace TheNotepad.App
                 lifecycle.Dispose();
             }
 
+            IDisposable providerClient = _aiProviderClient as IDisposable;
+            if (providerClient != null)
+            {
+                providerClient.Dispose();
+            }
+
+            _aiProviderClient = null;
+
             Shutdown();
         }
 
         private void StartLifecycle(string hostExecutable)
         {
+
             try
             {
                 WindowsSystemTrayIcon trayIcon =

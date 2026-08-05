@@ -21,5 +21,19 @@ stored under:
 
   %LOCALAPPDATA%\TheNotepad
 
+The AI assistant is optional and requires your own OpenAI, Anthropic, or
+OpenRouter API key. Nothing is sent while you edit. When you press Send, the
+current selection—or full note when nothing is selected—and your instruction
+are sent to the configured provider. API keys are protected for the current
+Windows user. Read PRIVACY.md and SECURITY.md before sending sensitive text.
+
 The Notepad is free and open-source software licensed under the Mozilla Public
 License 2.0. See LICENSE in this archive.
+
+Corresponding Source Code for this build is available at:
+
+  __SOURCE_REVISION_URL__
+
+Project repository:
+
+  __SOURCE_REPOSITORY_URL__

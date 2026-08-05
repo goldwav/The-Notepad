@@ -9,10 +9,14 @@ $appOutput = Join-Path $binRoot 'TheNotepad.exe'
 $testOutput = Join-Path $binRoot 'TheNotepad.Tests.exe'
 $appManifest = Join-Path $nativeRoot 'app.manifest'
 $appIcon = Join-Path $nativeRoot 'assets\app-icon.ico'
+$appConfig = Join-Path $nativeRoot 'app.config'
 
 New-Item -ItemType Directory -Path $binRoot -Force | Out-Null
 if (-not (Test-Path -LiteralPath $appIcon -PathType Leaf)) {
     throw "Application icon is missing: $appIcon"
+}
+if (-not (Test-Path -LiteralPath $appConfig -PathType Leaf)) {
+    throw "Application runtime configuration is missing: $appConfig"
 }
 
 $compiler = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
@@ -24,6 +28,7 @@ $presentationCore = 'C:\Windows\Microsoft.NET\assembly\GAC_64\PresentationCore\v
 $commonReferences = @(
     ('/reference:' + (Join-Path $framework 'System.dll')),
     ('/reference:' + (Join-Path $framework 'System.Core.dll')),
+    ('/reference:' + (Join-Path $framework 'System.Net.Http.dll')),
     ('/reference:' + (Join-Path $framework 'System.Runtime.Serialization.dll'))
 )
 
@@ -53,7 +58,7 @@ Invoke-Compiler (@(
     '/target:library',
     '/platform:anycpu',
     '/optimize+',
-    '/debug:pdbonly',
+    '/debug-',
     '/warn:4',
     ('/out:' + $coreOutput)
 ) + $commonReferences + $coreSources)
@@ -65,13 +70,15 @@ Invoke-Compiler (@(
     '/target:winexe',
     '/platform:anycpu',
     '/optimize+',
-    '/debug:pdbonly',
+    '/debug-',
     '/warn:4',
     ('/out:' + $appOutput),
     ('/win32manifest:' + $appManifest),
     ('/win32icon:' + $appIcon),
     ('/reference:' + $coreOutput)
 ) + $wpfReferences + $appSources)
+
+Copy-Item -LiteralPath $appConfig -Destination ($appOutput + '.config') -Force
 
 $testSources = Get-ChildItem -LiteralPath (Join-Path $nativeRoot 'tests') -Filter '*.cs' |
     ForEach-Object { $_.FullName }
@@ -80,7 +87,7 @@ Invoke-Compiler (@(
     '/target:exe',
     '/platform:anycpu',
     '/optimize+',
-    '/debug:pdbonly',
+    '/debug-',
     '/warn:4',
     ('/out:' + $testOutput),
     ('/reference:' + $coreOutput)
