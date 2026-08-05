@@ -36,10 +36,16 @@ Reports are especially useful when they involve:
 - loss, corruption, or unintended disclosure of note contents;
 - unsafe handling of files, paths, links, or imported content;
 - recovery data being exposed to another Windows user;
+- AI API keys being stored, logged, displayed, or disclosed without protection;
+- note text being sent to an AI provider without an explicit **Send** action;
+- provider errors or generated output exposing credentials or hidden app data;
 - command or code execution from untrusted note content;
 - persistence or startup behavior that occurs without clear consent;
 - update, packaging, or signature problems once those features exist.
 
-Normal editing is intended to work locally without an account or required
-network connection. A change that introduces network access must document its
-purpose and user control.
+Normal editing works locally without an account or required network connection.
+The optional AI assistant is a separate, explicit network boundary: provider
+endpoints are fixed, keys are protected for the Windows user, editor text is
+treated as untrusted prompt data, and no request is made until the user presses
+**Send**. Generated edits must remain previews until the user approves a
+replacement; they must never be executed as code by The Notepad.

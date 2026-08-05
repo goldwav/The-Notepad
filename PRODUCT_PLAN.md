@@ -11,7 +11,9 @@ The native Windows alpha lives in `native/` and uses C# with WPF on .NET 10. It
 includes file-backed editing and safe saves, keyboard-accessible tabs, recent
 files, local recovery, desktop sticky windows sharing one live note model,
 monitor-layout recovery, single-instance activation, a notification-area
-lifecycle, optional per-user startup, and automated document/session tests.
+lifecycle, optional per-user startup, an optional bring-your-own-key assistant
+for OpenAI, Anthropic, and OpenRouter, and automated document/session tests.
+Normal editing remains offline; AI text is sent only after explicit **Send**.
 The native application is the implementation baseline.
 
 This describes source implementation, not public-release readiness. Signing,
@@ -209,9 +211,13 @@ Add features that make the app meaningfully easier to navigate:
 - tail/follow mode for live logs;
 - side-by-side text comparison;
 - a small, permissioned extension model;
-- optional local writing assistance provided as a separate extension.
+- optional local-model support, kept separate from the current remote
+  bring-your-own-key providers.
 
-AI is not a core dependency. If it is ever added, it must be optional, clearly indicate whether processing is local or remote, require an explicit provider choice, and never train on or upload text silently.
+AI is not a core dependency. The optional bring-your-own-key assistant keeps
+normal editing offline, names the selected remote provider and model, sends text
+only after an explicit **Send** action, and previews every proposed edit before
+replacement. Provider-side processing and retention remain the user's choice.
 
 ## 6. Explicit non-goals
 

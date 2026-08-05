@@ -26,6 +26,10 @@ A sticky window and its full-editor tab share the same note model. Changes stay
 synchronized, and double-clicking the sticky header returns that note to the
 editor without creating a copy.
 
+The optional AI assistant can work with a selection or the full note using
+your own OpenAI, Anthropic, or OpenRouter API key. It always previews proposed
+edits and waits for you to approve a replacement.
+
 ## Highlights
 
 - **Plain-text fidelity** — opens and preserves UTF-8, UTF-8 BOM, UTF-16 LE/BE,
@@ -38,8 +42,11 @@ editor without creating a copy.
   in the full editor.
 - **Native Windows behavior** — single-instance activation, notification-area
   controls, close-to-tray behavior, printing, and optional per-user startup.
-- **Private by design** — no account, ads, analytics, telemetry, cloud service,
-  or network-client integration in the native editing path.
+- **Optional AI, under your control** — selection-aware rewriting, task
+  prioritization, code improvement, and quality checks with bring-your-own-key
+  providers and explicit preview/apply controls.
+- **Local by default** — no account, ads, analytics, telemetry, or required
+  cloud service; normal editing makes no network requests.
 
 ## Sticky to editor
 
@@ -77,6 +84,7 @@ Useful shortcuts:
 | Reopen closed tab | `Ctrl+Shift+T` |
 | Find / Replace / Go to line | `Ctrl+F` / `Ctrl+H` / `Ctrl+G` |
 | Move between major UI regions | `F6` |
+| Open AI assistant | `Ctrl+Shift+A` |
 
 ## Engineering highlights
 
@@ -86,7 +94,8 @@ Useful shortcuts:
 | Recovery | Local session snapshots for open tabs, unsaved content, sticky state, and window placement |
 | Shared note model | Editor tabs and sticky windows observe the same document state |
 | Desktop lifecycle | Single-instance handoff, tray lifecycle, startup registration, and visible-monitor placement recovery |
-| Verification | 21 document and recovery tests exercised through both the .NET 10 and compatibility build paths |
+| AI boundary | Fixed HTTPS provider contracts, protected local credentials, explicit send, stale-text checks, and preview-before-replace |
+| Verification | 49 document, recovery, provider-contract, privacy, cancellation, and stale-edit tests pass locally; public Windows CI exercises both .NET 10 and compatibility paths |
 | Release integrity | Portable packaging creates a ZIP, SHA-256 checksums, and a machine-verifiable release manifest |
 
 ## Architecture
@@ -96,8 +105,8 @@ most important behavior can be tested without constructing the WPF interface.
 
 | Component | Responsibility |
 |---|---|
-| [`native/src/Core`](native/src/Core) | Documents, encoding, atomic writes, recovery, recent files, and placement correction |
-| [`native/src/App`](native/src/App) | WPF editor shell, tabs, sticky windows, tray behavior, activation, and startup option |
+| [`native/src/Core`](native/src/Core) | Documents, recovery, provider contracts, prompt boundaries, protected-settings persistence, and safe writes |
+| [`native/src/App`](native/src/App) | WPF editor shell, sticky windows, AI settings/drawer, Windows credential protection, tray behavior, and activation |
 | [`native/tests`](native/tests) | Dependency-free document and recovery test harness |
 | [`native/benchmarks`](native/benchmarks) | Isolated 1 MiB, 10 MiB, and 100 MiB file-open measurements |
 | [`scripts`](scripts) | Portable/MSIX staging and release-integrity verification |
@@ -110,10 +119,10 @@ reconsidering WinUI 3, is recorded in
 
 | Surface | Verified now | Still pending |
 |---|---|---|
-| Build and tests | Windows CI builds the .NET 10 solution and compatibility path; 21 tests pass | Broader App/UI automation and coverage reporting |
+| Build and tests | Public Windows CI passes both build paths; the current compatibility build passes 49 document, recovery, provider-contract, privacy, cancellation, and stale-edit tests locally | Broader App/UI automation and coverage reporting |
 | Packaged workflows | Notes/Stickies separation, sticky-to-editor reopening, Save As, tray lifecycle, and single-instance reopening were manually smoke-tested in packaged builds | Full editor, multi-monitor, DPI, IME, and failure-injection matrix |
 | Artifact integrity | Portable ZIP, manifest, checksum generation, and independent verification are implemented | Signed executable, final installer identity, and durable public release |
-| Privacy | Source inspection found no account, advertising, analytics, telemetry, or native networking integration | Recorded runtime network-capture evidence |
+| Privacy | Normal editing remains offline; AI sends note text only after explicit Send, and API keys are protected for the Windows user | Provider-side retention/billing review and recorded runtime network-capture evidence |
 | Accessibility | Keyboard shortcuts and region navigation are implemented | Narrator, high contrast, focus, and 200% scaling certification |
 
 The complete, deliberately candid gate list is in

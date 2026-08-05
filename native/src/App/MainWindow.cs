@@ -45,6 +45,7 @@ namespace TheNotepad.App
         private TextBlock _zoomStatus;
         private Border _undoToast;
         private TextBlock _undoText;
+        private AiAssistantPanel _aiAssistantPanel;
         private NoteDocument _selectedNote;
         private NoteDocument _deletedNote;
         private int _deletedIndex;
@@ -145,6 +146,37 @@ namespace TheNotepad.App
             FlushPendingEditorText(false);
             _app.Session.SelectedNoteId = _selectedNote == null ? string.Empty : _selectedNote.Id;
             _app.Session.NavigatorCollapsed = _navigatorCollapsed;
+        }
+
+        public bool WordWrapEnabled
+        {
+            get { return _wordWrap; }
+        }
+
+        public void SetWordWrap(bool enabled)
+        {
+            _wordWrap = enabled;
+            _editor.TextWrapping = _wordWrap ? TextWrapping.Wrap : TextWrapping.NoWrap;
+            _editor.HorizontalScrollBarVisibility = _wordWrap
+                ? ScrollBarVisibility.Disabled
+                : ScrollBarVisibility.Auto;
+            UpdateLineNumbers();
+        }
+
+        public void RefreshAiConfiguration()
+        {
+            if (_aiAssistantPanel != null)
+            {
+                _aiAssistantPanel.RefreshConfiguration();
+            }
+        }
+
+        public void CancelAiRequest()
+        {
+            if (_aiAssistantPanel != null)
+            {
+                _aiAssistantPanel.CancelRequest();
+            }
         }
 
         public void ScheduleSave()
@@ -403,6 +435,7 @@ namespace TheNotepad.App
             command.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             command.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             command.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            command.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             commandBorder.Child = command;
 
             Button createNote = Ui.TextButton("New note", "\uE710", true);
@@ -424,22 +457,21 @@ namespace TheNotepad.App
             Grid.SetColumn(save, 3);
             command.Children.Add(save);
 
-            Button settings = Ui.IconButton("\uE713", "Editor and sticky settings", 40);
-            Grid.SetColumn(settings, 5);
+            Button ai = Ui.IconButton("\uEAB7", "Open AI assistant", 40);
+            Grid.SetColumn(ai, 5);
+            ai.Margin = new Thickness(0, 0, 4, 0);
+            ai.Click += delegate { _aiAssistantPanel.Toggle(); };
+            command.Children.Add(ai);
+
+            Button settings = Ui.IconButton("\uE713", "Settings", 40);
+            Grid.SetColumn(settings, 6);
             settings.Margin = new Thickness(0, 0, 4, 0);
-            ContextMenu menu = CreateGlobalStickyMenu();
-            settings.Click += delegate
-            {
-                menu.PlacementTarget = settings;
-                menu.Placement = PlacementMode.Bottom;
-                menu.HorizontalOffset = -185;
-                menu.IsOpen = true;
-                menu.Focus();
-            };
+            settings.Click += delegate { ShowSettings(false); };
             command.Children.Add(settings);
 
+            ContextMenu menu = CreateGlobalStickyMenu();
             Button more = Ui.IconButton("\uE712", "More options", 40);
-            Grid.SetColumn(more, 6);
+            Grid.SetColumn(more, 7);
             more.Click += delegate
             {
                 menu.PlacementTarget = more;
@@ -517,9 +549,6 @@ namespace TheNotepad.App
             editorGrid.Background = Ui.Brush("#1B1E1F");
             editorGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(76) });
             editorGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            Grid.SetRow(editorGrid, 3);
-            Grid.SetColumn(editorGrid, 2);
-            _root.Children.Add(editorGrid);
 
             _lineNumbers = new DecorativeTextBlock();
             _lineNumbers.Foreground = Ui.Brush("#ADB3B6");
@@ -557,6 +586,17 @@ namespace TheNotepad.App
             _editor.LostKeyboardFocus += delegate { FlushPendingEditorText(true); };
             Grid.SetColumn(_editor, 1);
             editorGrid.Children.Add(_editor);
+            _aiAssistantPanel = new AiAssistantPanel(
+                _app,
+                _editor,
+                delegate { return _selectedNote; },
+                delegate { ShowSettings(true); });
+            AssistantDrawerHost host =
+                new AssistantDrawerHost(editorGrid, _aiAssistantPanel);
+            Grid.SetRow(host, 3);
+            Grid.SetColumn(host, 2);
+            _root.Children.Add(host);
+
         }
 
         private void BuildStatusBar()
@@ -1063,6 +1103,16 @@ namespace TheNotepad.App
             menu.Items.Add(new Separator());
             menu.Items.Add(MenuItem("Delete note", delegate { DeleteNote(note); }));
             return menu;
+        }
+
+        private void ShowSettings(bool showAi)
+        {
+            SettingsWindow window = new SettingsWindow(_app, this, showAi);
+            window.ShowDialog();
+            if (_aiAssistantPanel != null)
+            {
+                _aiAssistantPanel.RefreshConfiguration();
+            }
         }
 
         private ContextMenu CreateGlobalStickyMenu()
@@ -1878,10 +1928,7 @@ namespace TheNotepad.App
 
         private void ToggleWordWrap()
         {
-            _wordWrap = !_wordWrap;
-            _editor.TextWrapping = _wordWrap ? TextWrapping.Wrap : TextWrapping.NoWrap;
-            _editor.HorizontalScrollBarVisibility = _wordWrap ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
-            UpdateLineNumbers();
+            SetWordWrap(!_wordWrap);
         }
 
         private void AdjustZoom(double percentage)
@@ -1972,6 +2019,11 @@ namespace TheNotepad.App
             {
                 Point menuPoint = PointToScreen(new Point(8, 8));
                 SystemCommands.ShowSystemMenu(this, menuPoint);
+                args.Handled = true;
+            }
+            else if (modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && args.Key == Key.A)
+            {
+                _aiAssistantPanel.Toggle();
                 args.Handled = true;
             }
             else if (modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && args.Key == Key.N)
@@ -2128,6 +2180,11 @@ namespace TheNotepad.App
 
         private void MainWindowClosed(object sender, EventArgs args)
         {
+            if (_aiAssistantPanel != null)
+            {
+                _aiAssistantPanel.Dispose();
+                _aiAssistantPanel = null;
+            }
             _app.CompleteShutdown();
         }
     }
